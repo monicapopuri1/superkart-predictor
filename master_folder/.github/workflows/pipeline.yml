@@ -1,0 +1,31 @@
+
+name: Deploy to Hugging Face Space
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v2
+
+      - name: Log in to Hugging Face Hub
+        run: echo "${{ secrets.HF_TOKEN }}" | docker login huggingface.co --username ${{ github.actor }} --password-stdin
+
+      - name: Build and Push Docker Image to Hugging Face Space
+        run: | # The master_folder contains Dockerfile, requirements.txt, and the model
+          SPACE_REPO_ID="MonicaPopuri/superkart-space" # Replace with your Space ID
+          IMAGE_TAG="huggingface.co/MonicaPopuri/superkart-space:latest" # Replace with your Space ID
+
+          # Build the Docker image from the current directory (where Dockerfile is expected)
+          docker build -t ${IMAGE_TAG} .
+          docker push ${IMAGE_TAG}
+          
+          echo "Successfully built and pushed Docker image to ${IMAGE_TAG}"
+          echo "Your Hugging Face Space should update shortly."
+

@@ -1,0 +1,50 @@
+
+# ml_pipeline.yaml
+# Defines the end-to-end MLOps pipeline for the sales prediction model
+
+name: Sales_Prediction_ML_Pipeline
+
+stages:
+  - name: data_preparation
+    description: "Prepare the data by loading, cleaning, and splitting it into training and testing sets. Data is then uploaded to Hugging Face."
+    steps:
+      - task: load_data
+        description: "Load dataset from Hugging Face."
+      - task: clean_data
+        description: "Perform data cleaning and remove unnecessary columns."
+      - task: split_and_save_data
+        description: "Split data into train/test sets and save locally."
+      - task: upload_data_to_hf
+        description: "Upload train/test datasets to Hugging Face."
+
+  - name: model_training
+    description: "Train the machine learning model with prepared data and tune hyperparameters."
+    steps:
+      - task: define_model_and_params
+        description: "Define the model architecture and parameters."
+      - task: tune_model
+        description: "Tune the model hyperparameters using GridSearchCV."
+
+  - name: model_evaluation
+    description: "Evaluate the trained model's performance using various metrics on the test set."
+    steps:
+      - task: evaluate_performance
+        description: "Calculate and display MAE, MSE, RMSE, and R2 scores. Visualize actual vs. predicted values."
+
+  - name: model_registration
+    description: "Register the best performing model in a model registry (Hugging Face Model Hub)."
+    steps:
+      - task: register_model_to_hf_hub
+        description: "Save the best model and push it to Hugging Face Model Hub."
+
+  - name: model_deployment
+    description: "Prepare artifacts for model deployment, including Dockerfile and requirements.txt, and configure CI/CD."
+    steps:
+      - task: define_dockerfile
+        description: "Create a Dockerfile for containerization."
+      - task: define_requirements
+        description: "Generate requirements.txt with model dependencies."
+      - task: upload_deployment_artifacts_to_hf_space
+        description: "Upload deployment files (model, Dockerfile, requirements.txt) to a Hugging Face Space."
+      - task: setup_github_actions_ci_cd
+        description: "Create a GitHub Actions workflow for automated deployment to Hugging Face Space."
